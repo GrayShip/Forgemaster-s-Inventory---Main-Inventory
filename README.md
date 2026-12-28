@@ -2,7 +2,8 @@
 OPENSTARBOUND ENGINE CHANGES
 ============================
 
-Base:     OpenStarbound v0.1.15.1, commit e604e078e89310f1212dd20f5cd01bd59d25300b
+Base:     OpenStarbound v0.1.16, commit cda2f7e8724cc625b5b65c006809f467a6ce0cf0
+          (ported from v0.1.15.1, commit e604e078e89310f1212dd20f5cd01bd59d25300b)
 Patch:    patches\opensb-virtual-inventory.patch (git diff against the base commit)
 
 Why
@@ -101,6 +102,12 @@ source/frontend/StarContainerInterface.cpp
 The engine sends messages to the player's scripts (handled with
 message.setHandler). If a handler returns true, the default action is skipped.
 
+All hooks go through Player::scriptHookHandled(message, args)
+(source/game/StarPlayer.hpp/.cpp). Since 0.1.16 Entity::receiveMessage returns
+Maybe<ChainableJsonMessageResponse> (a Json or an RpcPromise<Json>); the hook
+counts only an immediate true, or a promise that is already fulfilled with
+true. A handler that answers later counts as "not handled".
+
 source/frontend/StarActionBar.cpp
 
   "osb.actionBarSlotRightClick" (slot 1-6, "primary"/"alt") - right click on an
@@ -170,6 +177,4 @@ NOT CHANGED
     see the virtual inventory.
 
 
-HOW TO REVERT
--------------
-  Copy the files from backup into win\.
+
